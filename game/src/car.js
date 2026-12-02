@@ -55,17 +55,33 @@ export function placeOnGrid(car, track, slot, totalSlots) {
 
 // One physics step. `ctrl` is { throttle: 0..1, brake: 0..1, steer: -1..1,
 // handbrake: bool }. Returns nothing; mutates the car.
+//
+// The order matters: the nose turns first, then the (unchanged) world
+// velocity is split against the new heading. When the nose turns faster
+// than the velocity follows, a real sideways slide appears — that is the
+// drift you can see. Grip damps the sideways part away; the handbrake
+// loosens the grip so the tail steps out.
 export function stepCar(car, ctrl, dt, track) {
   const def = car.def;
-  const fx = Math.cos(car.angle);
-  const fy = Math.sin(car.angle);
-  // Forward and lateral speed relative to the car's nose.
-  let fwd = car.vx * fx + car.vy * fy;
-  let lat = -car.vx * fy + car.vy * fx;
 
-  const near = track.nearestIndex(car.x, car.y);
+  const near = track.nearestIndex(car.x, car.y, car.progressIndex);
   car.offTrack = near.dist > TRACK.halfWidth - 8;
   car.progressIndex = near.index;
+
+  // Steering: sharper at low speed, steadier at full speed; the handbrake
+  // lets the tail step out.
+  const prevFwd = car.speed;
+  const speedFactor = Math.min(1, Math.abs(prevFwd) / 240);
+  const steerRate = def.steer * (0.55 + 0.45 * speedFactor) * (ctrl.handbrake ? 1.4 : 1);
+  car.steer += (ctrl.steer - car.steer) * Math.min(1, dt * 9);
+  const dir = prevFwd >= 0 ? 1 : -1;
+  car.angle += car.steer * steerRate * Math.min(1, Math.abs(prevFwd) / 160) * dir * dt;
+
+  // Split the world velocity against the new heading.
+  const fx = Math.cos(car.angle);
+  const fy = Math.sin(car.angle);
+  let fwd = car.vx * fx + car.vy * fy;
+  let lat = -car.vx * fy + car.vy * fx;
 
   // Throttle / brake / drag.
   const accel = car.offTrack ? def.accel * 0.32 : def.accel;
@@ -79,25 +95,15 @@ export function stepCar(car, ctrl, dt, track) {
   if (fwd > cap) fwd = cap;
   if (fwd < -140) fwd = -140;
 
-  // Steering: sharper at low speed, steadier at full speed; the handbrake
-  // lets the tail step out.
-  const speedFactor = Math.min(1, Math.abs(fwd) / 240);
-  const steerRate = def.steer * (0.55 + 0.45 * speedFactor) * (ctrl.handbrake ? 1.65 : 1);
-  const steerTarget = ctrl.steer;
-  car.steer += (steerTarget - car.steer) * Math.min(1, dt * 9);
-  const dir = fwd >= 0 ? 1 : -1;
-  car.angle += car.steer * steerRate * Math.min(1, Math.abs(fwd) / 160) * dir * dt;
-
-  // Grip: sideways velocity decays fast on tarmac, slowly while drifting.
+  // Grip: sideways velocity decays fast on tarmac (a few degrees of slip
+  // in a corner), slowly while drifting, so the tail steps out visibly.
   const grip = ctrl.handbrake ? def.grip * 0.22 : def.grip;
-  lat *= Math.max(0, 1 - (4.2 + grip * 5.5) * dt);
+  lat *= Math.max(0, 1 - (10 + grip * 16) * dt);
   car.drifting = ctrl.handbrake && Math.abs(fwd) > 170 && Math.abs(car.steer) > 0.35;
   car.slipAngle = Math.atan2(lat, Math.max(60, Math.abs(fwd)));
 
-  const nfx = Math.cos(car.angle);
-  const nfy = Math.sin(car.angle);
-  car.vx = nfx * fwd + -nfy * lat;
-  car.vy = nfy * fwd + nfx * lat;
+  car.vx = fx * fwd + -fy * lat;
+  car.vy = fy * fwd + fx * lat;
   car.x += car.vx * dt;
   car.y += car.vy * dt;
   car.speed = fwd;

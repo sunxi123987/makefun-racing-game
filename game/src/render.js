@@ -133,7 +133,7 @@ export class Renderer {
   beginFrame() {
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#1d2b18';
+    ctx.fillStyle = PALETTE.grassA; // outside the world reads as grass, not void
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const w = this.canvas.width;
     const h = this.canvas.height;
@@ -315,15 +315,15 @@ export class Renderer {
     ctx.font = 'bold 14px sans-serif';
     ctx.fillStyle = '#9aa0a8';
     ctx.fillText('km/h', w / 2 + 62, 54);
-    // Position.
+    // Position, right side but clear of the clock.
     ctx.textAlign = 'right';
     ctx.fillStyle = '#9aa0a8';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('POSITION', w - 118, 24);
+    ctx.fillText('POSITION', w - 200, 24);
     ctx.fillStyle = PALETTE.hudAccent;
     ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(`${game.position} / ${game.cars.length}`, w - 118, 54);
-    // Time + best lap, right side.
+    ctx.fillText(`${game.position} / ${game.cars.length}`, w - 200, 54);
+    // Time + best lap, far right.
     ctx.fillStyle = '#9aa0a8';
     ctx.font = '15px sans-serif';
     ctx.fillText(`TIME ${fmtTime(game.raceTime)}`, w - 18, 24);
@@ -442,7 +442,7 @@ export class Renderer {
     ctx.fillText('EMBER CIRCUIT', w / 2, 150);
     ctx.fillStyle = '#fff';
     ctx.font = '24px sans-serif';
-    ctx.fillText('Three laps. Five rivals. One hairpin that bites.', w / 2, 192);
+    ctx.fillText('Three laps. Five rivals. Brake early or eat grass.', w / 2, 192);
     // Car picker.
     ctx.font = 'bold 18px sans-serif';
     ctx.fillStyle = '#9aa0a8';
@@ -474,7 +474,7 @@ export class Renderer {
     ctx.fillText('↑ accelerate · ↓ brake · ← → steer · SPACE handbrake drift · P pause · M mute', w / 2, 440);
     ctx.fillStyle = '#9aa0a8';
     ctx.font = '15px sans-serif';
-    ctx.fillText('Brake early for the hairpin — the corner pays you back on the straight.', w / 2, 470);
+    ctx.fillText('Brake early for the left-hander — the corner pays you back on the straight.', w / 2, 470);
     ctx.fillStyle = '#ffb02d';
     ctx.font = 'bold 26px sans-serif';
     ctx.fillText('Press ENTER to race', w / 2, 530);

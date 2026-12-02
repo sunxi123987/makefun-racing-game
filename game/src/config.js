@@ -12,8 +12,8 @@ export const RACE = {
 };
 
 // The circuit, as control points for the Catmull-Rom spline in track.js.
-// A long start straight, a sweeping right-hander, a top straight with a
-// kink, a tight left hairpin, and a fast downhill run back to the line.
+// A long start straight, a sweeping right-hander, a top straight, a long
+// left-hander, and a fast run back to the line.
 export const TRACK_CONTROL_POINTS = [
   { x: 420, y: 1240 },
   { x: 900, y: 1310 },
@@ -23,10 +23,9 @@ export const TRACK_CONTROL_POINTS = [
   { x: 2000, y: 520 },
   { x: 1680, y: 360 },
   { x: 1240, y: 300 },
-  { x: 1010, y: 430 },
-  { x: 1180, y: 560 },
-  { x: 900, y: 620 },
-  { x: 640, y: 520 },
+  { x: 980, y: 360 },
+  { x: 800, y: 520 },
+  { x: 640, y: 560 },
   { x: 480, y: 760 },
   { x: 330, y: 1000 },
 ];
@@ -49,7 +48,7 @@ export const CAR_DEFS = [
     accel: 430,
     grip: 0.92,
     steer: 2.7,
-    blurb: 'Balanced — quick everywhere, forgiving in the hairpin.',
+    blurb: 'Balanced and forgiving.',
   },
   {
     id: 'dusk',
@@ -60,7 +59,7 @@ export const CAR_DEFS = [
     accel: 390,
     grip: 0.82,
     steer: 2.5,
-    blurb: 'Fastest on the straights, loose when you throw it around.',
+    blurb: 'Fastest on the straights.',
   },
   {
     id: 'terra',
@@ -71,18 +70,18 @@ export const CAR_DEFS = [
     accel: 470,
     grip: 1.0,
     steer: 3.0,
-    blurb: 'Grips like glue, rockets out of slow corners.',
+    blurb: 'Grips hard, launches fast.',
   },
 ];
 
 // The AI field: name, car, skill (1 = sharpest). Rubber-banding in ai.js
 // keeps the pack close; skill sets each driver's base pace.
 export const AI_DRIVERS = [
-  { name: 'VEX', car: 'dusk', skill: 0.99, color: '#ffb02d' },
-  { name: 'NOVA', car: 'ember', skill: 0.97, color: '#c95cff' },
-  { name: 'ORIN', car: 'terra', skill: 0.95, color: '#2dd4ff' },
-  { name: 'KITE', car: 'dusk', skill: 0.93, color: '#ff7ad9' },
-  { name: 'SOLA', car: 'ember', skill: 0.90, color: '#e8e8e8' },
+  { name: 'VEX', car: 'dusk', skill: 0.97, color: '#ffb02d' },
+  { name: 'NOVA', car: 'ember', skill: 0.95, color: '#c95cff' },
+  { name: 'ORIN', car: 'terra', skill: 0.93, color: '#2dd4ff' },
+  { name: 'KITE', car: 'dusk', skill: 0.91, color: '#ff7ad9' },
+  { name: 'SOLA', car: 'ember', skill: 0.88, color: '#e8e8e8' },
 ];
 
 export const PALETTE = {

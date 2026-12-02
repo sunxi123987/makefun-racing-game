@@ -83,9 +83,31 @@ export class Track {
     return m;
   }
 
-  // Nearest centreline sample to (x, y). Coarse scan over every 4th sample,
-  // then refine around the best — cheap and exact enough for lap logic.
-  nearestIndex(x, y) {
+  // Nearest centreline sample to (x, y). The track folds back near itself
+  // (the S-curve, the hairpin), so a blind scan can snap to the wrong
+  // branch and fake a lap or a position. Search a window around the car's
+  // last known sample instead — a car moves a few samples a frame — and
+  // only fall back to a full scan when the window finds nothing close
+  // (right after a teleport, such as the grid or a screenshot scene).
+  nearestIndex(x, y, hint = -1) {
+    const search = (from, to) => {
+      let best = -1;
+      let bestD = Infinity;
+      for (let i = from; i <= to; i++) {
+        const idx = ((i % this.count) + this.count) % this.count;
+        const p = this.points[idx];
+        const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+        if (d < bestD) {
+          bestD = d;
+          best = idx;
+        }
+      }
+      return { index: best, dist: Math.sqrt(bestD) };
+    };
+    if (hint >= 0) {
+      const near = search(hint - 16, hint + 16);
+      if (near.dist < 200) return near;
+    }
     let best = 0;
     let bestD = Infinity;
     for (let i = 0; i < this.count; i += 4) {

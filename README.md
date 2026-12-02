@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/best-racing-game-20261202-2000/sunxi123987/makefun-racing-game/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/sunxi123987/makefun-racing-game/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 
-**EMBER CIRCUIT** — three laps, five rivals, one hairpin that bites. An original top-down arcade racing game built for the [make.fun best racing game bounty](https://make.fun/c/best-racing-game-20261202-2000).
+**EMBER CIRCUIT** — three laps, five rivals, brake early or eat grass. An original top-down arcade racing game built for the [make.fun best racing game bounty](https://make.fun/c/best-racing-game-20261202-2000).
 
-You start last on the grid. Brake early for the hairpin and the corner pays you back on the straight; throw the handbrake and the car steps out sideways, laying rubber and banking style points. Five AI drivers run their own lines and their own pace, rubber-banded so the pack stays close for the whole race. Pick your car: the balanced EMBER GT, the straight-line monster DUSK RAY, or the glue-gripped TERRA CUB.
+You start last on the grid. Brake early for the left-hander and the corner pays you back on the straight; throw the handbrake and the car steps out sideways, laying rubber and banking style points. Five AI drivers run their own lines and their own pace, rubber-banded so the pack stays close for the whole race. Pick your car: the balanced EMBER GT, the straight-line monster DUSK RAY, or the glue-gripped TERRA CUB.
 
 ## Play
 

@@ -2,7 +2,7 @@
   "scenes": [
     { "name": "01-cover.png", "shot": "cover", "seed": 20261202, "note": "Title screen over the full circuit, car picker" },
     { "name": "02-race.png", "shot": "race", "seed": 20261202, "note": "Lap 2 mid-pack through the top kink at speed" },
-    { "name": "03-drift.png", "shot": "drift", "seed": 20261202, "note": "Player drifting the hairpin, skid marks and smoke" },
+    { "name": "03-drift.png", "shot": "drift", "seed": 20261202, "note": "Player drifting the left-hander, skid marks and smoke" },
     { "name": "04-finish.png", "shot": "finish", "seed": 20261202, "note": "Chequered flag, results panel with standings" }
   ]
 }

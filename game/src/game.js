@@ -29,6 +29,7 @@ export class Game {
     this.raceTime = 0;
     this.bestLap = 0;
     this.stylePoints = 0;
+    this.styleFloat = 0;
     this.countdown = RACE.countdownSeconds;
     this.countdownClock = 0;
     this.goFlash = 0;
@@ -54,14 +55,15 @@ export class Game {
     this.cars.forEach((car) => {
       car.lap = 1;
       car.totalProgress = car.progressIndex >= 0 ? this.track.dist[car.progressIndex] - this.track.length : 0;
+      car.prevDist = this.track.dist[car.progressIndex];
       car.finished = false;
       car.lapTimes = [];
       car.lapStartTime = 0;
-      car.lastLapAt = 0; // must pass halfway before a lap counts
     });
     this.raceTime = 0;
     this.bestLap = 0;
     this.stylePoints = 0;
+    this.styleFloat = 0;
     this.position = this.cars.length;
   }
 
@@ -79,7 +81,6 @@ export class Game {
     this.raceTime = 0;
     this.cars.forEach((car) => {
       car.lapStartTime = 0;
-      car.lastLapAt = 0;
     });
     this.sound.countdownTick(true);
     this.goFlash = 1.2;
@@ -93,30 +94,36 @@ export class Game {
 
   // A lap counts when the car wraps past the start line having first
   // passed the halfway mark — cutting the course cannot fake a lap.
+  // Progress is accumulated from frame-to-frame deltas, so a car placed
+  // behind the line on the grid (dist already past halfway) can never
+  // fake a lap by crossing the line once, and a nearest-point snap can
+  // never jump the count.
   checkLap(car) {
     const idx = car.progressIndex;
     const dist = this.track.dist[idx];
-    if (dist > this.track.length * 0.5) car.lastLapAt = dist;
-    if (car.lastLapAt > this.track.length * 0.5 && dist < this.track.length * 0.15) {
+    if (car.prevDist === undefined) car.prevDist = dist;
+    let delta = dist - car.prevDist;
+    if (delta < -this.track.length * 0.5) delta += this.track.length;
+    else if (delta > this.track.length * 0.5) delta -= this.track.length;
+    car.prevDist = dist;
+    car.totalProgress += delta;
+    const lap = Math.floor(car.totalProgress / this.track.length) + 1;
+    if (lap > car.lap) {
       const lapTime = this.raceTime - car.lapStartTime;
-      if (lapTime > 5) {
-        car.lapTimes.push(lapTime);
-        car.lapStartTime = this.raceTime;
-        if (car.isPlayer) {
-          if (!this.bestLap || lapTime < this.bestLap) this.bestLap = lapTime;
-          this.sound.lapChime();
-          this.renderer.addPopup(car.x, car.y - 10, `LAP ${car.lap + 1}`, '#ffb02d');
-        }
-        car.lap += 1;
-        car.lastLapAt = dist;
-        if (car.lap > RACE.laps && !car.finished) {
-          car.finished = true;
-          car.finishTime = this.raceTime;
-          if (car.isPlayer) this.finishRace();
-        }
+      car.lapTimes.push(lapTime);
+      car.lapStartTime = this.raceTime;
+      if (car.isPlayer) {
+        if (!this.bestLap || lapTime < this.bestLap) this.bestLap = lapTime;
+        this.sound.lapChime();
+        this.renderer.addPopup(car.x, car.y - 10, `LAP ${lap}`, '#ffb02d');
+      }
+      car.lap = lap;
+      if (car.lap > RACE.laps && !car.finished) {
+        car.finished = true;
+        car.finishTime = this.raceTime;
+        if (car.isPlayer) this.finishRace();
       }
     }
-    car.totalProgress = (car.lap - 1) * this.track.length + dist;
   }
 
   finishRace() {
@@ -176,7 +183,8 @@ export class Game {
         this.renderer.addSkid(bx, by - 12, bx - p.vx * dt, by - 12 - p.vy * dt);
         this.renderer.addSkid(bx, by + 12, bx - p.vx * dt, by + 12 - p.vy * dt);
         this.renderer.addSmoke(bx, by);
-        this.stylePoints += Math.round(dt * 22);
+        this.styleFloat += dt * 22;
+        this.stylePoints = Math.floor(this.styleFloat);
       }
       if (p.offTrack && Math.abs(p.speed) > 120 && Math.random() < 0.5) {
         this.renderer.addSmoke(p.x, p.y);
@@ -246,13 +254,13 @@ export class Game {
         car.progressIndex = idx;
         car.lap = 2;
         car.lapStartTime = 38;
-        car.lastLapAt = this.track.length * 0.6;
+        car.prevDist = this.track.dist[idx];
         car.totalProgress = this.track.length + this.track.dist[idx];
       });
       this.updatePositions();
       this.renderer.updateCamera(this.player.x, this.player.y, 0.72, 1);
     } else if (shot === 'drift') {
-      // Player sideways through the hairpin, skid marks already laid down.
+      // Player sideways through the left-hander, skid marks already laid down.
       this.phase = 'racing';
       this.raceTime = 52.8;
       this.bestLap = 35.9;
@@ -271,7 +279,7 @@ export class Game {
         car.progressIndex = cIdx;
         car.lap = 2;
         car.lapStartTime = 20;
-        car.lastLapAt = this.track.length * 0.6;
+        car.prevDist = this.track.dist[cIdx];
         car.totalProgress = this.track.length + this.track.dist[cIdx];
       });
       const p = this.player;
@@ -299,7 +307,9 @@ export class Game {
       this.bestLap = 35.912;
       this.stylePoints = 912;
       this.cars.forEach((car, i) => {
-        const idx = Math.floor(0.01 * this.track.count) + i * 18;
+        // The player took the flag first, the field right behind.
+        const ahead = car.isPlayer ? 26 : 16 - i * 9;
+        const idx = Math.floor(0.01 * this.track.count) + ahead;
         const p = this.track.pointAt(idx);
         const h = this.track.headingAt(idx);
         const lat = (i % 3 - 1) * 24;
@@ -312,7 +322,8 @@ export class Game {
         car.progressIndex = idx;
         car.lap = 4;
         car.finished = true;
-        car.finishTime = 108 + i * 1.7;
+        car.finishTime = car.isPlayer ? 112.483 : 113.4 + i * 1.2;
+        car.prevDist = this.track.dist[idx];
         car.totalProgress = 3 * this.track.length + this.track.dist[idx];
       });
       this.player.finishTime = 112.483;

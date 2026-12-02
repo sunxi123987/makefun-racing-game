@@ -18,13 +18,16 @@ const game = new Game(canvas, seed);
 window.__game = game; // play-test hook: the browser probe reads race state
 
 const shot = params.get('shot');
-if (shot) game.setupShot(shot);
+if (shot) {
+  game.setupShot(shot);
+  game.frozen = true; // screenshot scene: render the staged moment as-is
+}
 
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  game.update(dt);
+  if (!game.frozen) game.update(dt);
   game.render();
   requestAnimationFrame(frame);
 }
